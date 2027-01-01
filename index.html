@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#146c43" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<title>جدول العادات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f7f4ec;
+    --card:#fffdf7;
+    --card-2:#f1ead9;
+    --ink:#21312a;
+    --muted:#6d7a72;
+    --green:#146c43;
+    --green-2:#1f9d63;
+    --green-soft:#dff2e6;
+    --orange:#e9a13b;
+    --orange-soft:#fbeed3;
+    --line:#e5dcc8;
+    --danger:#c0392b;
+    --danger-soft:#fbe7e3;
+    --shadow:0 10px 28px rgba(74,58,24,.10);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(560px 300px at 110% -80px, rgba(233,161,59,.20), transparent 65%),
+      radial-gradient(620px 340px at -20% 0, rgba(31,157,99,.14), transparent 65%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  button:active{transform:scale(.97)}
+  button:focus-visible,input:focus-visible,label:focus-visible{outline:3px solid rgba(233,161,59,.75);outline-offset:2px}
+  .app-shell{max-width:980px;margin:0 auto;padding:18px 14px 8px}
+  @media(min-width:720px){.app-shell{padding:28px 22px 12px}}
+
+  /* ---------- shared ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .btn{
+    border:0;border-radius:14px;min-height:46px;padding:10px 18px;
+    font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:background .15s, transform .1s, box-shadow .15s;text-decoration:none;
+  }
+  .btn-primary{background:var(--green);color:#fff;box-shadow:0 8px 18px rgba(20,108,67,.28)}
+  .btn-primary:hover{background:#0f5a37}
+  .btn-soft{background:var(--green-soft);color:var(--green)}
+  .btn-soft:hover{background:#cdebd9}
+  .btn-ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--green-2);background:#fff}
+  .btn-danger{background:var(--danger-soft);color:var(--danger)}
+  .btn-orange{background:var(--orange);color:#3d2a05;box-shadow:0 8px 18px rgba(233,161,59,.35)}
+  .btn-orange:hover{background:#dd9428}
+  .icon-btn{
+    width:44px;height:44px;min-height:44px;border-radius:14px;border:1.5px solid var(--line);
+    background:#fff;color:var(--green);display:inline-flex;align-items:center;justify-content:center;flex:none;
+    transition:background .15s,border-color .15s,transform .1s;
+  }
+  .icon-btn:hover{background:var(--green-soft);border-color:var(--green-2)}
+  .icon-btn svg{width:20px;height:20px}
+  .muted{color:var(--muted)}
+  .screen{display:none}
+  .screen.active{display:block;animation:fadeIn .22s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+  }
+  .screen-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 14px}
+  .screen-head .btn{flex:none;white-space:nowrap}
+  .screen-head h1{font-size:24px;font-weight:900;margin:0;line-height:1.25}
+  .screen-head p{margin:2px 0 0;color:var(--muted);font-size:13.5px;font-weight:600}
+  @media(min-width:720px){.screen-head h1{font-size:30px}}
+
+  /* ---------- month nav + stats ---------- */
+  .month-nav{display:flex;align-items:center;gap:10px;padding:12px}
+  .month-title{flex:1;text-align:center;min-width:0}
+  .month-title .name{font-size:21px;font-weight:900;line-height:1.2}
+  .month-title .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+  .today-jump{min-height:44px}
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .stat{padding:14px 10px;text-align:center}
+  .stat .num{font-size:24px;font-weight:900;color:var(--green);line-height:1.15}
+  .stat .num.orange{color:#c47f16}
+  .stat .lbl{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
+  .goal-card{
+    margin-top:12px;padding:16px;display:flex;gap:14px;align-items:center;
+    background:linear-gradient(120deg,#fff8ea,#fffdf7 60%);border:1px solid #f0dcb2;
+  }
+  .goal-badge{
+    width:52px;height:52px;flex:none;border-radius:16px;background:var(--orange-soft);
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+  }
+  .goal-card h2{margin:0;font-size:16.5px;font-weight:900}
+  .goal-card p{margin:3px 0 0;font-size:13.5px;color:var(--muted);font-weight:600;line-height:1.65}
+  .goal-card p b{color:var(--green)}
+  .progress{height:12px;border-radius:99px;background:#eadfc6;overflow:hidden}
+  .progress > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green-2),var(--green));transition:width .35s ease}
+  .goal-progress{margin-top:10px}
+  .goal-progress .progress{height:9px}
+
+  /* ---------- grid ---------- */
+  .grid-card{margin-top:12px;padding:8px 0 4px;overflow:hidden}
+  .grid-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:thin}
+  table.habit-grid{border-collapse:separate;border-spacing:0;min-width:100%}
+  .habit-grid th,.habit-grid td{padding:0;text-align:center}
+  .habit-grid thead th{
+    font-size:12px;font-weight:800;color:var(--muted);padding:6px 0 8px;border-bottom:2px solid var(--line);
+    min-width:40px;vertical-align:bottom;background:var(--card);
+  }
+  .habit-grid thead th .wd{display:block;font-size:10px;font-weight:700;color:#a39a83}
+  .habit-grid thead th.is-today{color:#9a6508}
+  .habit-grid thead th.is-today .day-num{
+    display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:var(--orange);color:#fff;font-size:13px;
+  }
+  .habit-grid th.habit-col,.habit-grid td.habit-col{
+    position:sticky;right:0;z-index:3;background:var(--card);
+    min-width:138px;max-width:138px;text-align:right;
+    box-shadow:-8px 0 12px -8px rgba(74,58,24,.25);
+  }
+  @media(min-width:720px){.habit-grid th.habit-col,.habit-grid td.habit-col{min-width:190px;max-width:190px}}
+  .habit-grid thead th.habit-col{padding-right:14px;font-size:13px;color:var(--ink)}
+  .habit-grid td.habit-col{padding:6px 10px 6px 6px;border-bottom:1px solid #f0e8d5}
+  .habit-grid td.day-cell{border-bottom:1px solid #f0e8d5;min-width:40px}
+  .habit-grid td.total-cell,.habit-grid th.total-col{min-width:58px;border-bottom:1px solid #f0e8d5;background:#fbf6e9}
+  .habit-grid th.total-col{border-bottom:2px solid var(--line);color:var(--green)}
+  .total-num{font-weight:900;font-size:16px;color:var(--green)}
+  .total-sub{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+  .habit-name-btn{
+    display:flex;align-items:center;gap:9px;width:100%;min-height:44px;border:0;background:transparent;
+    padding:4px 4px;border-radius:12px;text-align:right;color:var(--ink);
+  }
+  .habit-name-btn:hover{background:var(--card-2)}
+  .habit-ico{
+    width:36px;height:36px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;
+  }
+  .habit-name-btn .nm{font-weight:800;font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .habit-name-btn .gl{display:block;font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+  @media(min-width:720px){.habit-name-btn .gl{max-width:140px}}
+  .cell-btn{
+    width:38px;height:44px;min-height:44px;border:0;background:transparent;border-radius:12px;
+    display:inline-flex;align-items:center;justify-content:center;padding:0;position:relative;
+  }
+  .cell-btn .box{
+    width:27px;height:27px;border-radius:9px;border:2px solid #ddd2b8;background:#fff;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:900;line-height:1;
+    transition:background .15s,border-color .15s,transform .12s;
+  }
+  .cell-btn:hover .box{border-color:var(--green-2)}
+  .cell-btn.done .box{border-color:transparent;animation:pop .22s ease}
+  @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .cell-btn.is-today .box{box-shadow:0 0 0 2.5px var(--orange)}
+  .cell-btn.off .box{border-color:transparent;background:transparent;color:#cfc4a8;font-size:14px}
+  .cell-btn.future .box{background:#faf6ec;border-style:dashed;color:#c9bd9f}
+  .cell-btn.before .box{border-color:transparent;background:transparent;color:#e0d6bc}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 16px 12px;font-size:12px;color:var(--muted);font-weight:700}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend .sw{width:16px;height:16px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:900}
+  .legend .sw.done{background:var(--green-2)}
+  .legend .sw.today{border:2.5px solid var(--orange);background:#fff}
+  .legend .sw.off{color:#cfc4a8;font-size:13px}
+
+  /* ---------- habit stats list ---------- */
+  .section-title{font-size:16px;font-weight:900;margin:20px 4px 10px}
+  .habit-stat{display:flex;align-items:center;gap:12px;padding:13px 14px;margin-bottom:10px}
+  .habit-stat .info{flex:1;min-width:0}
+  .habit-stat .nm{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .habit-stat .meta{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:1px}
+  .habit-stat .bar{margin-top:8px}
+  .habit-stat .bar .progress{height:8px}
+  .habit-stat .pct{font-weight:900;color:var(--green);font-size:17px;min-width:52px;text-align:center}
+  .mini-actions{display:flex;flex-direction:column;gap:6px}
+  .mini-btn{
+    min-height:36px;padding:5px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+    font-weight:800;font-size:12.5px;color:var(--green);transition:background .15s,transform .1s;
+  }
+  .mini-btn:hover{background:var(--green-soft)}
+  .mini-btn.danger{color:var(--danger)}
+  .mini-btn.danger:hover{background:var(--danger-soft)}
+
+  /* ---------- empty state ---------- */
+  .empty{padding:38px 22px;text-align:center;margin-top:12px}
+  .empty .art{font-size:54px;line-height:1;margin-bottom:10px}
+  .empty h2{margin:0 0 6px;font-size:19px;font-weight:900}
+  .empty p{margin:0 auto 18px;color:var(--muted);font-weight:600;font-size:14px;line-height:1.8;max-width:420px}
+
+  /* ---------- today ---------- */
+  .today-progress-card{padding:16px;margin-bottom:12px}
+  .today-progress-card .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+  .today-progress-card .big{font-size:17px;font-weight:900}
+  .today-progress-card .pct{font-size:22px;font-weight:900;color:var(--green)}
+  .today-item{display:flex;align-items:center;gap:13px;padding:14px;margin-bottom:10px;transition:opacity .2s}
+  .today-item.done-item{background:#f2f9f3;border-color:#cdebd9}
+  .big-check{
+    width:50px;height:50px;min-height:50px;flex:none;border-radius:16px;border:2.5px solid #ddd2b8;background:#fff;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:900;line-height:1;
+    transition:background .15s,border-color .15s,transform .1s;padding:0;
+  }
+  .big-check:hover{border-color:var(--green-2)}
+  .big-check.checked{border-color:transparent;animation:pop .22s ease}
+  .today-item .info{flex:1;min-width:0}
+  .today-item .nm{font-weight:900;font-size:16.5px;line-height:1.4}
+  .today-item.done-item .nm{color:var(--green)}
+  .today-item .meta{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.6}
+  .rule-card{
+    margin-top:16px;padding:16px;background:linear-gradient(120deg,#eaf6ee,#fffdf7 65%);
+    border:1px solid #cdebd9;display:flex;gap:13px;align-items:flex-start;
+  }
+  .rule-card .art{font-size:28px;line-height:1.2}
+  .rule-card h2{margin:0;font-size:15.5px;font-weight:900;color:var(--green)}
+  .rule-card p{margin:3px 0 0;font-size:13.5px;color:var(--muted);font-weight:600;line-height:1.8}
+
+  /* ---------- months ---------- */
+  .month-card{padding:16px;margin-bottom:12px}
+  .month-card .top{display:flex;align-items:center;gap:12px}
+  .month-card h2{margin:0;font-size:17px;font-weight:900;flex:1}
+  .month-card h2 .cur{
+    font-size:11px;background:var(--orange-soft);color:#9a6508;border-radius:99px;padding:2px 10px;
+    font-weight:900;vertical-align:2px;margin-right:6px;
+  }
+  .month-card .pct{font-size:22px;font-weight:900;color:var(--green)}
+  .month-card .sum{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
+  .mini-grid{display:flex;flex-wrap:wrap;gap:4px;margin:13px 0 4px}
+  .mini-grid i{width:15px;height:15px;border-radius:5px;background:#eee4cc;display:block}
+  .mini-grid i.full{background:var(--green-2)}
+  .mini-grid i.part{background:#9fd8b8}
+  .mini-grid i.none{background:#f3e3c2}
+  .mini-grid i.off{background:#efe9da;opacity:.55}
+  .mini-grid i.future{background:transparent;border:1.5px dashed #ddd2b8}
+  .mini-grid i.today{box-shadow:0 0 0 2px var(--orange)}
+  .month-habits{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:6px}
+  .month-habits .mh{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700}
+  .month-habits .mh .habit-ico{width:28px;height:28px;border-radius:9px;font-size:15px}
+  .month-habits .mh .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .month-habits .mh .ct{color:var(--green);font-weight:900}
+  .month-actions{display:flex;gap:9px;margin-top:14px}
+  .month-actions .btn{flex:1}
+  .backup-card{padding:16px;margin-top:18px}
+  .backup-card h2{margin:0 0 4px;font-size:16px;font-weight:900}
+  .backup-card p{margin:0 0 13px;font-size:13px;color:var(--muted);font-weight:600;line-height:1.75}
+  .backup-actions{display:flex;gap:9px;flex-wrap:wrap}
+  .backup-actions .btn{flex:1;min-width:150px}
+
+  /* ---------- bottom nav ---------- */
+  .bottom-nav{
+    position:fixed;right:0;left:0;bottom:0;z-index:40;
+    background:rgba(255,253,247,.94);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .bottom-nav .inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .nav-btn{
+    border:0;background:transparent;border-radius:16px;min-height:58px;padding:7px 4px 5px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-weight:900;font-size:13.5px;color:var(--muted);transition:background .15s,color .15s,transform .1s;
+  }
+  .nav-btn svg{width:24px;height:24px}
+  .nav-btn:hover{background:var(--card-2)}
+  .nav-btn.active{background:var(--green);color:#fff;box-shadow:0 8px 18px rgba(20,108,67,.30)}
+
+  footer{text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;padding:22px 10px 4px;line-height:1.9}
+
+  /* ---------- modal sheet ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(38,48,40,.48);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .overlay.open{display:flex}
+  .sheet{
+    background:var(--card);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;
+    border-radius:26px 26px 0 0;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    animation:sheetUp .25s ease;
+  }
+  @media(min-width:720px){
+    .overlay{align-items:center;padding:20px}
+    .sheet{border-radius:26px}
+  }
+  @keyframes sheetUp{from{transform:translateY(34px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet h2{margin:0 0 4px;font-size:20px;font-weight:900}
+  .sheet .sub{margin:0 0 16px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.7}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:900;font-size:14px;margin-bottom:7px}
+  .field .hint{font-size:12px;color:var(--muted);font-weight:600;margin-top:5px;line-height:1.6}
+  .field input[type="text"]{
+    width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;background:#fff;
+    padding:11px 14px;font-size:16px;color:var(--ink);font-weight:700;
+  }
+  .field input[type="text"]::placeholder{color:#b3a888;font-weight:600}
+  .field input[type="text"]:focus{border-color:var(--green-2);outline:none;box-shadow:0 0 0 3px rgba(31,157,99,.18)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    min-height:44px;padding:8px 15px;border-radius:99px;border:1.5px solid var(--line);background:#fff;
+    font-weight:800;font-size:13.5px;color:var(--muted);transition:all .13s;
+  }
+  .chip:hover{border-color:var(--green-2)}
+  .chip.on{background:var(--green);border-color:var(--green);color:#fff}
+  .chip.quick{border-style:dashed;color:var(--green)}
+  .icon-pick{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+  @media(max-width:420px){.icon-pick{grid-template-columns:repeat(6,1fr)}}
+  .icon-pick button{
+    aspect-ratio:1;min-height:44px;border-radius:14px;border:2px solid transparent;background:var(--card-2);
+    font-size:21px;display:flex;align-items:center;justify-content:center;padding:0;transition:all .13s;
+  }
+  .icon-pick button:hover{background:#e9dfc6}
+  .icon-pick button.on{border-color:var(--green);background:var(--green-soft);transform:scale(1.06)}
+  .color-pick{display:flex;flex-wrap:wrap;gap:10px}
+  .color-pick button{
+    width:44px;height:44px;min-height:44px;border-radius:50%;border:3px solid #fff;padding:0;
+    box-shadow:0 0 0 1.5px var(--line);transition:all .13s;color:#fff;font-weight:900;font-size:17px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .color-pick button.on{box-shadow:0 0 0 3px var(--ink);transform:scale(1.1)}
+  .form-error{
+    display:none;background:var(--danger-soft);color:var(--danger);font-weight:800;font-size:13.5px;
+    border-radius:12px;padding:11px 14px;margin-bottom:14px;line-height:1.7;
+  }
+  .form-error.show{display:block;animation:shake .3s ease}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+  .sheet-actions{display:flex;gap:10px;margin-top:6px}
+  .sheet-actions .btn{flex:1}
+  .sheet .delete-row{margin-top:14px;text-align:center}
+  .link-danger{
+    border:0;background:transparent;color:var(--danger);font-weight:900;font-size:14px;
+    min-height:44px;padding:8px 16px;border-radius:12px;
+  }
+  .link-danger:hover{background:var(--danger-soft)}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;right:50%;transform:translate(50%,20px);z-index:80;
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--ink);color:#fff;font-weight:800;font-size:14px;border-radius:99px;
+    padding:12px 22px;box-shadow:0 14px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;max-width:92vw;text-align:center;line-height:1.6;
+  }
+  .toast.show{opacity:1;transform:translate(50%,0)}
+
+  /* ---------- print preview ---------- */
+  #printView{display:none}
+  #printView.open{
+    display:block;position:fixed;inset:0;z-index:70;overflow-y:auto;background:var(--bg);
+    padding:16px 12px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .print-toolbar{max-width:900px;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .print-toolbar .ttl{flex:1;font-weight:900;font-size:17px;min-width:160px}
+  .print-note{max-width:900px;margin:0 auto 12px;font-size:13px;color:var(--muted);font-weight:700;line-height:1.8}
+  .paper{
+    max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px 18px;
+  }
+  .paper h2{margin:0;text-align:center;font-size:20px;font-weight:900}
+  .paper .paper-sub{text-align:center;color:var(--muted);font-weight:700;font-size:13px;margin:4px 0 16px}
+  .paper-scroll{overflow-x:auto}
+  table.print-table{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixed}
+  .print-table th,.print-table td{border:1px solid #cbbf9f;text-align:center;padding:5px 2px;font-size:12px}
+  .print-table thead th{background:#eef6f0;font-weight:900}
+  .print-table th.habit-p,.print-table td.habit-p{width:17%;text-align:right;padding-right:9px;font-weight:800}
+  .print-table th.total-p,.print-table td.total-p{width:7%;background:#fbf6e9;font-weight:900}
+  .print-table td .ck{color:var(--green);font-weight:900;font-size:14px}
+  .print-table td.off{color:#c9bd9f;background:#faf7ef}
+  .paper .paper-foot{margin-top:14px;font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.9}
+
+  @media print{
+    @page{size:A4 landscape;margin:10mm}
+    body{background:#fff;padding:0}
+    .app-shell,.bottom-nav,.overlay,.toast,.print-toolbar,.print-note{display:none!important}
+    #printView{display:block!important;position:static;overflow:visible;padding:0;background:#fff}
+    .paper{box-shadow:none;border:0;border-radius:0;max-width:none;padding:0}
+    .paper-scroll{overflow:visible}
+    table.print-table{min-width:0}
+    .print-table th,.print-table td{font-size:10.5px;padding:4px 1px}
+    .paper h2{font-size:19px}
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- ============ الجدول ============ -->
+  <section class="screen active" id="screen-grid" aria-label="الجدول الشهري">
+    <div class="screen-head">
+      <div>
+        <h1>جدولك الشهري</h1>
+        <p>علّم على اليوم اللي عملت فيه العادة، وسيب الفاضي فاضي وكمل.</p>
+      </div>
+      <button class="btn btn-primary" id="addHabitBtnTop" type="button">＋ عادة جديدة</button>
+    </div>
+
+    <div class="card month-nav">
+      <button class="icon-btn" id="prevMonthBtn" type="button" aria-label="الشهر اللي فات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <div class="month-title">
+        <div class="name" id="monthName">—</div>
+        <div class="sub" id="monthSub">—</div>
+      </div>
+      <button class="btn btn-soft today-jump" id="jumpTodayBtn" type="button">النهاردة</button>
+      <button class="icon-btn" id="nextMonthBtn" type="button" aria-label="الشهر الجاي">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+    </div>
+
+    <div id="gridContent"></div>
+  </section>
+
+  <!-- ============ النهاردة ============ -->
+  <section class="screen" id="screen-today" aria-label="مهام النهاردة">
+    <div class="screen-head">
+      <div>
+        <h1>النهاردة</h1>
+        <p id="todayDateLabel">—</p>
+      </div>
+      <button class="btn btn-primary" id="addHabitBtnToday" type="button">＋ عادة جديدة</button>
+    </div>
+    <div id="todayContent"></div>
+    <div class="card rule-card">
+      <div class="art" aria-hidden="true">🌱</div>
+      <div>
+        <h2>القاعدة الذهبية</h2>
+        <p>لو فاتك يوم، سيب خانته فاضية وكمل الشهر عادي. ما تحاولش تعوّض ولا تلوم نفسك — المهم إنك ترجع تاني يوم. وفي آخر الشهر عدّ أيامك، وحاول تكسر رقمك الشهر اللي بعده بيوم واحد بس.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ الشهور ============ -->
+  <section class="screen" id="screen-months" aria-label="الشهور السابقة">
+    <div class="screen-head">
+      <div>
+        <h1>الشهور</h1>
+        <p>شوف تقدمك شهر بشهر، واطبع أي شهر أو احفظه PDF.</p>
+      </div>
+      <button class="btn btn-primary" id="addHabitBtnMonths" type="button">＋ عادة جديدة</button>
+    </div>
+    <div id="monthsContent"></div>
+
+    <div class="card backup-card">
+      <h2>النسخة الاحتياطية</h2>
+      <p>بياناتك محفوظة على جهازك. خد نسخة احتياطية قبل ما تغيّر التليفون أو تمسح بيانات المتصفح، وتقدر ترجعها في أي وقت من زرار الاستيراد.</p>
+      <div class="backup-actions">
+        <button class="btn btn-soft" id="exportBtn" type="button">تنزيل نسخة احتياطية</button>
+        <button class="btn btn-ghost" id="importBtn" type="button">استيراد نسخة</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden />
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    جدول العادات — خطوة صغيرة كل يوم<br />
+    إصدار التطبيق: 1.0.0
+  </footer>
+</div>
+
+<!-- ============ التنقل السفلي ============ -->
+<nav class="bottom-nav" aria-label="أقسام التطبيق">
+  <div class="inner">
+    <button class="nav-btn active" type="button" data-screen="grid" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9.5h18M8.5 9.5V21M14.5 9.5V21M3 15h18"/></svg>
+      الجدول
+    </button>
+    <button class="nav-btn" type="button" data-screen="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.4 2.6 2.6 5-5.4"/></svg>
+      النهاردة
+    </button>
+    <button class="nav-btn" type="button" data-screen="months">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      الشهور
+    </button>
+  </div>
+</nav>
+
+<!-- ============ إضافة / تعديل عادة ============ -->
+<div class="overlay" id="habitOverlay" role="dialog" aria-modal="true" aria-labelledby="habitFormTitle">
+  <div class="sheet">
+    <h2 id="habitFormTitle">عادة جديدة</h2>
+    <p class="sub" id="habitFormSub">العادة هتبدأ من النهاردة، والأيام اللي قبل كده هتفضل فاضية ومش هتأثر على نسبتك.</p>
+
+    <div class="form-error" id="formError" role="alert"></div>
+
+    <form id="habitForm" novalidate>
+      <div class="field">
+        <label for="habitName">اسم العادة</label>
+        <input type="text" id="habitName" placeholder="مثال: مذاكرة FastAPI" maxlength="60" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="habitGoal">الهدف اليومي (اختياري)</label>
+        <input type="text" id="habitGoal" placeholder="مثال: 30 دقيقة — أو سيبه فاضي خالص" maxlength="60" autocomplete="off" />
+        <div class="hint">تحديد الهدف اختياري تمامًا، العادة هتتضاف حتى لو سيبته فاضي.</div>
+      </div>
+
+      <div class="field">
+        <label>تتكرر في أيام إيه؟</label>
+        <div class="chips" id="dayChips"></div>
+      </div>
+
+      <div class="field">
+        <label>الأيقونة</label>
+        <div class="icon-pick" id="iconPick"></div>
+      </div>
+
+      <div class="field">
+        <label>اللون</label>
+        <div class="color-pick" id="colorPick"></div>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="btn btn-primary" type="submit" id="saveHabitBtn">إضافة العادة</button>
+        <button class="btn btn-ghost" type="button" id="cancelHabitBtn">إلغاء</button>
+      </div>
+      <div class="delete-row" id="deleteRow" hidden>
+        <button class="link-danger" type="button" id="deleteHabitBtn">حذف العادة دي</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ تأكيد الحذف / الاستيراد ============ -->
+<div class="overlay" id="confirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="sheet">
+    <h2 id="confirmTitle">متأكد؟</h2>
+    <p class="sub" id="confirmText"></p>
+    <div class="sheet-actions">
+      <button class="btn btn-danger" type="button" id="confirmYesBtn">أيوه، متأكد</button>
+      <button class="btn btn-ghost" type="button" id="confirmNoBtn">لا، رجوع</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ معاينة الطباعة ============ -->
+<div id="printView" aria-label="معاينة طباعة الجدول">
+  <div class="print-toolbar">
+    <div class="ttl" id="printToolbarTitle">معاينة الطباعة</div>
+    <button class="btn btn-primary" type="button" id="doPrintBtn">اطبع / احفظ PDF</button>
+    <button class="btn btn-soft" type="button" id="downloadPrintBtn">تنزيل ملف الطباعة</button>
+    <button class="btn btn-ghost" type="button" id="closePrintBtn">رجوع</button>
+  </div>
+  <p class="print-note">من نافذة الطباعة اختر «حفظ كـ PDF» لو عايز ملف، واختر الاتجاه الأفقي (Landscape) عشان الجدول يطلع كامل في صفحة واحدة. ولو نافذة الطباعة ما فتحتش من داخل التطبيق، نزّل ملف الطباعة وافتحه في متصفح التليفون واطبعه أو احفظه PDF من هناك.</p>
+  <div class="paper" id="printPaper"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "jdwl-l-dt-v1";
+  var APP_VERSION = "1.0.0";
+  var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var WEEKDAYS_SHORT = ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+  var WEEKDAY_LETTER = ["ح","ن","ث","ر","خ","ج","س"];
+  var ICONS = ["📚","🏃","💪","🧠","💻","📖","🕌","💧","🥗","😴","✍️","🎧","🌱","💰","🧹","❤️"];
+  var COLORS = ["#1f9d63","#e9a13b","#2f80ed","#8e5bd6","#e15a97","#0e9594","#e4572e","#8a6d3b"];
+
+  /* ---------- state ---------- */
+  var state = { habits: [], checks: {} };
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.habits) && parsed.checks && typeof parsed.checks === "object") {
+        state = parsed;
+      }
+    }
+  } catch (e) { /* storage unavailable: keep in-memory state */ }
+
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------- date helpers ---------- */
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function keyOf(y, m, d){ return y + "-" + pad(m + 1) + "-" + pad(d); }
+  function todayParts(){
+    var t = new Date();
+    return { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() };
+  }
+  function todayKey(){ var t = todayParts(); return keyOf(t.y, t.m, t.d); }
+  function daysInMonth(y, m){ return new Date(y, m + 1, 0).getDate(); }
+  function weekdayOf(y, m, d){ return new Date(y, m, d).getDay(); }
+  function monthLabel(y, m){ return MONTHS[m] + " " + y; }
+  function shiftMonth(y, m, delta){
+    var total = y * 12 + m + delta;
+    return { y: Math.floor(total / 12), m: ((total % 12) + 12) % 12 };
+  }
+
+  var view = todayParts();           // month shown in the grid
+  view = { y: view.y, m: view.m };
+  var printMonth = { y: view.y, m: view.m };
+  var scrollToTodayPending = true;
+
+  /* ---------- habit helpers ---------- */
+  function habitById(id){
+    for (var i = 0; i < state.habits.length; i++) if (state.habits[i].id === id) return state.habits[i];
+    return null;
+  }
+  function isDone(habitId, key){
+    return !!(state.checks[habitId] && state.checks[habitId][key]);
+  }
+  function setDone(habitId, key, value){
+    if (!state.checks[habitId]) state.checks[habitId] = {};
+    if (value) state.checks[habitId][key] = true;
+    else delete state.checks[habitId][key];
+    save();
+  }
+  // scheduled = weekday chosen AND day is on/after the day the habit was added
+  function isScheduled(habit, y, m, d){
+    if (keyOf(y, m, d) < habit.createdAt) return false;
+    return habit.days.indexOf(weekdayOf(y, m, d)) !== -1;
+  }
+  function habitsInMonth(y, m){
+    var endKey = keyOf(y, m, daysInMonth(y, m));
+    return state.habits.filter(function(h){ return h.createdAt <= endKey; });
+  }
+  function monthStats(y, m){
+    var tKey = todayKey();
+    var dim = daysInMonth(y, m);
+    var habits = habitsInMonth(y, m);
+    var perHabit = {};
+    var done = 0, scheduled = 0;
+    habits.forEach(function(h){
+      var hd = 0, hs = 0;
+      for (var d = 1; d <= dim; d++){
+        var key = keyOf(y, m, d);
+        if (key > tKey) continue;              // future days never count
+        if (!isScheduled(h, y, m, d)) continue;
+        hs++;
+        if (isDone(h.id, key)) hd++;
+      }
+      perHabit[h.id] = { done: hd, scheduled: hs, pct: hs ? Math.round(hd * 100 / hs) : null };
+      done += hd; scheduled += hs;
+    });
+    return {
+      habits: habits, perHabit: perHabit, done: done, scheduled: scheduled,
+      pct: scheduled ? Math.round(done * 100 / scheduled) : null
+    };
+  }
+  function streakOf(habit){
+    var t = todayParts();
+    var cursor = new Date(t.y, t.m, t.d);
+    var streak = 0;
+    // if today is scheduled but not done yet, start counting from yesterday
+    var tKey = todayKey();
+    if (isScheduled(habit, t.y, t.m, t.d) && !isDone(habit.id, tKey)) {
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    for (var i = 0; i < 370; i++){
+      var y = cursor.getFullYear(), m = cursor.getMonth(), d = cursor.getDate();
+      var key = keyOf(y, m, d);
+      if (key < habit.createdAt) break;
+      if (isScheduled(habit, y, m, d)){
+        if (isDone(habit.id, key)) streak++;
+        else break;
+      }
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
+  }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function pluralDays(n){
+    if (n === 0) return "ولا يوم";
+    if (n === 1) return "يوم واحد";
+    if (n === 2) return "يومين";
+    if (n <= 10) return n + " أيام";
+    return n + " يوم";
+  }
+
+  /* ---------- toast ---------- */
+  var toastEl = document.getElementById("toast");
+  var toastHandle = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastHandle) clearTimeout(toastHandle);
+    toastHandle = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+  }
+
+  /* =====================================================
+     GRID SCREEN
+  ===================================================== */
+  var gridContent = document.getElementById("gridContent");
+
+  function renderGrid(){
+    var y = view.y, m = view.m;
+    var t = todayParts();
+    var isCurrent = (y === t.y && m === t.m);
+    document.getElementById("monthName").textContent = monthLabel(y, m);
+    document.getElementById("monthSub").textContent =
+      isCurrent ? "الشهر الحالي — النهاردة " + t.d + " " + MONTHS[t.m]
+                : (y * 12 + m < t.y * 12 + t.m ? "شهر فات — تقدر تعدّل علاماته" : "شهر جاي — لسه ما بدأش");
+
+    if (state.habits.length === 0){
+      gridContent.innerHTML =
+        '<div class="card empty">' +
+          '<div class="art" aria-hidden="true">🗓️</div>' +
+          '<h2>لسه ما فيش عادات هنا</h2>' +
+          '<p>ابدأ بعادة واحدة صغيرة تقدر تعملها كل يوم، وعلّم عليها هنا كل ما تعملها. الجدول هيتملى علامات خضرا يوم ورا يوم.</p>' +
+          '<button class="btn btn-primary" type="button" data-action="add-habit">＋ إضافة أول عادة</button>' +
+        '</div>';
+      return;
+    }
+
+    var stats = monthStats(y, m);
+    var prev = shiftMonth(y, m, -1);
+    var prevStats = monthStats(prev.y, prev.m);
+    var goalTarget = prevStats.done + 1;
+    var goalPct = Math.min(100, Math.round(stats.done * 100 / goalTarget));
+    var goalText;
+    if (stats.done >= goalTarget) {
+      goalText = "كسرت رقم الشهر اللي فات خلاص 🎉 عملت <b>" + stats.done + "</b> علامة، وكل علامة جاية زيادة عن رقمك.";
+    } else {
+      goalText = "الشهر اللي فات عملت <b>" + prevStats.done + "</b> علامة. هدفك توصل لـ <b>" + goalTarget +
+                 "</b> علامة — فاضلك <b>" + (goalTarget - stats.done) + "</b> بس وتكسر رقمك.";
+    }
+
+    var html = "";
+    html += '<div class="stats-row">' +
+      '<div class="card stat"><div class="num">' + (stats.pct === null ? "—" : stats.pct + "٪") + '</div><div class="lbl">نسبة إنجاز الشهر</div></div>' +
+      '<div class="card stat"><div class="num orange">' + stats.done + '</div><div class="lbl">علامة اتعملت</div></div>' +
+      '<div class="card stat"><div class="num">' + stats.habits.length + '</div><div class="lbl">عادة في الشهر ده</div></div>' +
+    '</div>';
+
+    html += '<div class="card goal-card">' +
+      '<div class="goal-badge" aria-hidden="true">🎯</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<h2>هدف الشهر الجاي: اكسر رقمك بعلامة واحدة</h2>' +
+        '<p>' + goalText + '</p>' +
+        '<div class="goal-progress"><div class="progress"><i style="width:' + goalPct + '%"></i></div></div>' +
+      '</div>' +
+    '</div>';
+
+    if (stats.habits.length === 0){
+      html += '<div class="card empty">' +
+        '<div class="art" aria-hidden="true">🌙</div>' +
+        '<h2>ما كانش فيه عادات في ' + monthLabel(y, m) + '</h2>' +
+        '<p>عاداتك بدأت بعد الشهر ده، فجدوله فاضي. ارجع لشهر أحدث من الأسهم اللي فوق.</p>' +
+      '</div>';
+      gridContent.innerHTML = html;
+      return;
+    }
+
+    var dim = daysInMonth(y, m);
+    var tKey = todayKey();
+    html += '<div class="card grid-card"><div class="grid-scroll" id="gridScroll"><table class="habit-grid" aria-label="جدول عادات ' + monthLabel(y, m) + '"><thead><tr>';
+    html += '<th class="habit-col">العادة</th>';
+    for (var d = 1; d <= dim; d++){
+      var isToday = isCurrent && d === t.d;
+      html += '<th class="' + (isToday ? "is-today" : "") + '"' + (isToday ? ' id="todayColHead"' : "") + '>' +
+        '<span class="wd">' + WEEKDAY_LETTER[weekdayOf(y, m, d)] + '</span>' +
+        '<span class="day-num">' + d + '</span></th>';
+    }
+    html += '<th class="total-col">المجموع</th></tr></thead><tbody>';
+
+    stats.habits.forEach(function(h){
+      var ph = stats.perHabit[h.id];
+      html += '<tr><td class="habit-col">' +
+        '<button class="habit-name-btn" type="button" data-action="edit-habit" data-id="' + h.id + '" aria-label="تعديل عادة ' + esc(h.name) + '">' +
+          '<span class="habit-ico" style="background:' + h.color + '26">' + esc(h.icon) + '</span>' +
+          '<span><span class="nm">' + esc(h.name) + '</span>' +
+          (h.goal ? '<span class="gl">' + esc(h.goal) + '</span>' : '') + '</span>' +
+        '</button></td>';
+      for (var d = 1; d <= dim; d++){
+        var key = keyOf(y, m, d);
+        var isToday = isCurrent && d === t.d;
+        var cls = "cell-btn", inner = "", label = "";
+        if (key < h.createdAt){
+          cls += " before"; inner = "·"; label = "قبل بداية العادة";
+        } else if (!isScheduled(h, y, m, d)){
+          cls += " off"; inner = "—"; label = "مش مجدولة في اليوم ده";
+        } else if (key > tKey){
+          cls += " future"; inner = ""; label = "اليوم ده لسه ما جاش";
+        } else if (isDone(h.id, key)){
+          cls += " done"; inner = "✓"; label = "اتعملت — دوس عشان تلغي العلامة";
+        } else {
+          inner = ""; label = "دوس عشان تعلّم إنها اتعملت";
+        }
+        if (isToday) cls += " is-today";
+        var boxStyle = (cls.indexOf("done") !== -1) ? ' style="background:' + h.color + '"' : "";
+        html += '<td class="day-cell"><button type="button" class="' + cls + '" data-action="toggle-cell" data-id="' + h.id +
+          '" data-key="' + key + '" aria-label="' + esc(h.name) + " — " + d + " " + MONTHS[m] + ": " + label + '">' +
+          '<span class="box"' + boxStyle + '>' + inner + '</span></button></td>';
+      }
+      html += '<td class="total-cell"><span class="total-num">' + ph.done + '</span>' +
+        '<span class="total-sub">من ' + ph.scheduled + '</span></td></tr>';
+    });
+    html += '</tbody></table></div>' +
+      '<div class="legend">' +
+        '<span><span class="sw done">✓</span> اتعملت</span>' +
+        '<span><span class="sw today"></span> النهاردة</span>' +
+        '<span><span class="sw off">—</span> مش مجدولة</span>' +
+        '<span>اسحب الجدول يمين وشمال عشان تشوف باقي الأيام، ودوس على اسم العادة عشان تعدّلها</span>' +
+      '</div></div>';
+
+    html += '<h2 class="section-title">عاداتك في ' + MONTHS[m] + '</h2>';
+    stats.habits.forEach(function(h){
+      var ph = stats.perHabit[h.id];
+      var pct = ph.pct === null ? 0 : ph.pct;
+      html += '<div class="card habit-stat">' +
+        '<span class="habit-ico" style="background:' + h.color + '26">' + esc(h.icon) + '</span>' +
+        '<div class="info"><div class="nm">' + esc(h.name) + '</div>' +
+          '<div class="meta">عملتها ' + pluralDays(ph.done) + ' من ' + ph.scheduled + ' يوم مجدول' +
+          (h.goal ? ' · الهدف: ' + esc(h.goal) : '') + '</div>' +
+          '<div class="bar"><div class="progress"><i style="width:' + pct + '%;background:' + h.color + '"></i></div></div>' +
+        '</div>' +
+        '<div class="pct">' + (ph.pct === null ? "—" : ph.pct + "٪") + '</div>' +
+        '<div class="mini-actions">' +
+          '<button class="mini-btn" type="button" data-action="edit-habit" data-id="' + h.id + '">تعديل</button>' +
+          '<button class="mini-btn danger" type="button" data-action="delete-habit" data-id="' + h.id + '">حذف</button>' +
+        '</div></div>';
+    });
+
+    gridContent.innerHTML = html;
+
+    if (scrollToTodayPending && isCurrent){
+      scrollToTodayPending = false;
+      requestAnimationFrame(function(){
+        var scroller = document.getElementById("gridScroll");
+        var head = document.getElementById("todayColHead");
+        if (!scroller || !head) return;
+        // RTL scroller: bring today's column into the middle of the visible area
+        var sRect = scroller.getBoundingClientRect();
+        var hRect = head.getBoundingClientRect();
+        var delta = (hRect.left + hRect.width / 2) - (sRect.left + sRect.width / 2);
+        scroller.scrollLeft += delta;
+      });
+    }
+  }
+
+  /* =====================================================
+     TODAY SCREEN
+  ===================================================== */
+  var todayContent = document.getElementById("todayContent");
+
+  function renderToday(){
+    var t = todayParts();
+    var tKey = todayKey();
+    document.getElementById("todayDateLabel").textContent =
+      WEEKDAYS[weekdayOf(t.y, t.m, t.d)] + "، " + t.d + " " + MONTHS[t.m] + " " + t.y;
+
+    if (state.habits.length === 0){
+      todayContent.innerHTML =
+        '<div class="card empty">' +
+          '<div class="art" aria-hidden="true">☀️</div>' +
+          '<h2>يومك لسه فاضي</h2>' +
+          '<p>ضيف أول عادة وهتظهر هنا كل يوم مجدولة فيه، تعلّم عليها بضغطة واحدة لما تعملها.</p>' +
+          '<button class="btn btn-primary" type="button" data-action="add-habit">＋ إضافة أول عادة</button>' +
+        '</div>';
+      return;
+    }
+
+    var todays = state.habits.filter(function(h){ return isScheduled(h, t.y, t.m, t.d); });
+    if (todays.length === 0){
+      todayContent.innerHTML =
+        '<div class="card empty">' +
+          '<div class="art" aria-hidden="true">🍵</div>' +
+          '<h2>ما فيش عادات مجدولة النهاردة</h2>' +
+          '<p>يوم راحة مستحق. عاداتك هترجع تظهر هنا في أيامها المجدولة، أو ضيف عادة جديدة تبدأ من النهاردة.</p>' +
+          '<button class="btn btn-primary" type="button" data-action="add-habit">＋ إضافة عادة</button>' +
+        '</div>';
+      return;
+    }
+
+    var doneCount = todays.filter(function(h){ return isDone(h.id, tKey); }).length;
+    var pct = Math.round(doneCount * 100 / todays.length);
+    var headline = doneCount === todays.length ? "خلصت كل عادات النهاردة 🎉"
+                 : doneCount === 0 ? "يلا نبدأ يومنا"
+                 : "ماشي كويس، كمّل كده";
+
+    var html = '<div class="card today-progress-card"><div class="row">' +
+      '<span class="big">' + headline + '</span><span class="pct">' + pct + '٪</span></div>' +
+      '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="muted" style="font-size:12.5px;font-weight:700;margin-top:8px">عملت ' + doneCount + ' من ' + todays.length + ' عادة النهاردة</div></div>';
+
+    todays.forEach(function(h){
+      var done = isDone(h.id, tKey);
+      var streak = streakOf(h);
+      var meta = [];
+      if (h.goal) meta.push("الهدف: " + esc(h.goal));
+      if (streak > 0) meta.push("سلسلة " + pluralDays(streak) + " ورا بعض 🔥");
+      else meta.push("علّم عليها لما تعملها");
+      html += '<div class="card today-item' + (done ? " done-item" : "") + '">' +
+        '<button type="button" class="big-check' + (done ? " checked" : "") + '"' +
+          (done ? ' style="background:' + h.color + '"' : "") +
+          ' data-action="toggle-today" data-id="' + h.id + '" role="checkbox" aria-checked="' + done + '"' +
+          ' aria-label="' + esc(h.name) + (done ? " — اتعملت، دوس عشان تلغي" : " — دوس عشان تعلّم إنها اتعملت") + '">' +
+          (done ? "✓" : "") + '</button>' +
+        '<span class="habit-ico" style="background:' + h.color + '26;width:44px;height:44px;border-radius:14px;font-size:22px">' + esc(h.icon) + '</span>' +
+        '<div class="info"><div class="nm">' + esc(h.name) + '</div>' +
+        '<div class="meta">' + meta.join(" · ") + '</div></div>' +
+        '<button class="mini-btn" type="button" data-action="edit-habit" data-id="' + h.id + '">تعديل</button>' +
+      '</div>';
+    });
+
+    todayContent.innerHTML = html;
+  }
+
+  /* =====================================================
+     MONTHS SCREEN
+  ===================================================== */
+  var monthsContent = document.getElementById("monthsContent");
+
+  function renderMonths(){
+    if (state.habits.length === 0){
+      monthsContent.innerHTML =
+        '<div class="card empty">' +
+          '<div class="art" aria-hidden="true">📅</div>' +
+          '<h2>لسه ما فيش شهور تتعرض</h2>' +
+          '<p>أول ما تضيف عادة وتعلّم عليها، الشهر الحالي هيظهر هنا، وكل شهر يعدي هيتخزن هنا بنسبته وجدوله جاهز للطباعة.</p>' +
+          '<button class="btn btn-primary" type="button" data-action="add-habit">＋ إضافة أول عادة</button>' +
+        '</div>';
+      return;
+    }
+
+    var t = todayParts();
+    var earliest = state.habits.reduce(function(min, h){ return h.createdAt < min ? h.createdAt : min; }, "9999-99-99");
+    var startY = parseInt(earliest.slice(0, 4), 10);
+    var startM = parseInt(earliest.slice(5, 7), 10) - 1;
+    var tKey = todayKey();
+
+    var html = "";
+    var cur = { y: t.y, m: t.m };
+    var guard = 0;
+    while ((cur.y * 12 + cur.m) >= (startY * 12 + startM) && guard < 240){
+      guard++;
+      var y = cur.y, m = cur.m;
+      var stats = monthStats(y, m);
+      var dim = daysInMonth(y, m);
+      var isCurrent = (y === t.y && m === t.m);
+
+      html += '<div class="card month-card"><div class="top">' +
+        '<h2>' + monthLabel(y, m) + (isCurrent ? '<span class="cur">الشهر الحالي</span>' : '') +
+          '<div class="sum">عملت ' + stats.done + ' علامة من ' + stats.scheduled + ' يوم مجدول</div></h2>' +
+        '<div class="pct">' + (stats.pct === null ? "—" : stats.pct + "٪") + '</div></div>';
+
+      html += '<div class="mini-grid" aria-hidden="true">';
+      for (var d = 1; d <= dim; d++){
+        var key = keyOf(y, m, d);
+        var sched = 0, done = 0;
+        stats.habits.forEach(function(h){
+          if (isScheduled(h, y, m, d)){ sched++; if (isDone(h.id, key)) done++; }
+        });
+        var cls;
+        if (key > tKey) cls = "future";
+        else if (sched === 0) cls = "off";
+        else if (done === sched) cls = "full";
+        else if (done > 0) cls = "part";
+        else cls = "none";
+        if (isCurrent && d === t.d) cls += " today";
+        html += '<i class="' + cls + '"></i>';
+      }
+      html += '</div>';
+
+      if (stats.habits.length){
+        html += '<div class="month-habits">';
+        stats.habits.forEach(function(h){
+          var ph = stats.perHabit[h.id];
+          html += '<div class="mh"><span class="habit-ico" style="background:' + h.color + '26">' + esc(h.icon) + '</span>' +
+            '<span class="nm">' + esc(h.name) + '</span>' +
+            '<span class="ct">' + ph.done + ' / ' + ph.scheduled + ' يوم</span></div>';
+        });
+        html += '</div>';
+      }
+
+      html += '<div class="month-actions">' +
+        '<button class="btn btn-soft" type="button" data-action="open-month" data-y="' + y + '" data-m="' + m + '">عرض الجدول</button>' +
+        '<button class="btn btn-orange" type="button" data-action="print-month" data-y="' + y + '" data-m="' + m + '">طباعة / PDF</button>' +
+      '</div></div>';
+
+      cur = shiftMonth(y, m, -1);
+    }
+
+    monthsContent.innerHTML = html;
+  }
+
+  /* =====================================================
+     PRINT VIEW
+  ===================================================== */
+  var printView = document.getElementById("printView");
+  var printPaper = document.getElementById("printPaper");
+
+  function renderPrint(y, m){
+    printMonth = { y: y, m: m };
+    var stats = monthStats(y, m);
+    var dim = daysInMonth(y, m);
+    document.getElementById("printToolbarTitle").textContent = "طباعة جدول " + monthLabel(y, m);
+
+    var html = '<h2>جدول العادات — ' + monthLabel(y, m) + '</h2>' +
+      '<div class="paper-sub">نسبة إنجاز الشهر: ' + (stats.pct === null ? "—" : stats.pct + "٪") +
+      ' · علامات اتعملت: ' + stats.done + ' من ' + stats.scheduled + ' يوم مجدول</div>';
+
+    if (stats.habits.length === 0){
+      html += '<p style="text-align:center;font-weight:700;color:var(--muted)">ما كانش فيه عادات في الشهر ده.</p>';
+    } else {
+      html += '<div class="paper-scroll"><table class="print-table"><thead><tr><th class="habit-p">العادة</th>';
+      for (var d = 1; d <= dim; d++){
+        html += '<th>' + d + '<br><span style="font-weight:600;color:#8a7f63;font-size:10px">' + WEEKDAY_LETTER[weekdayOf(y, m, d)] + '</span></th>';
+      }
+      html += '<th class="total-p">المجموع</th></tr></thead><tbody>';
+      stats.habits.forEach(function(h){
+        html += '<tr><td class="habit-p">' + esc(h.icon) + ' ' + esc(h.name) +
+          (h.goal ? '<br><span style="font-weight:600;color:#8a7f63;font-size:10.5px">' + esc(h.goal) + '</span>' : '') + '</td>';
+        for (var d = 1; d <= dim; d++){
+          var key = keyOf(y, m, d);
+          if (!isScheduled(h, y, m, d)) html += '<td class="off">—</td>';
+          else if (isDone(h.id, key)) html += '<td><span class="ck">✓</span></td>';
+          else html += '<td></td>';
+        }
+        html += '<td class="total-p">' + stats.perHabit[h.id].done + ' / ' + stats.perHabit[h.id].scheduled + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '<div class="paper-foot">القاعدة: لو فاتك يوم سيب خانته فاضية وكمل الشهر، وفي آخر الشهر عدّ أيامك واكسر رقمك الشهر اللي بعده بيوم واحد بس.<br>إصدار التطبيق: ' + APP_VERSION + '</div>';
+    printPaper.innerHTML = html;
+  }
+
+  function openPrint(y, m){
+    renderPrint(y, m);
+    printView.classList.add("open");
+    printView.scrollTop = 0;
+    document.getElementById("closePrintBtn").focus();
+  }
+  function closePrint(){
+    printView.classList.remove("open");
+    toast("رجعنا للتطبيق");
+  }
+  document.getElementById("closePrintBtn").addEventListener("click", closePrint);
+  document.getElementById("doPrintBtn").addEventListener("click", function(){
+    toast("بنفتح نافذة الطباعة — اختر «حفظ كـ PDF» لو عايز ملف");
+    setTimeout(function(){ window.print(); }, 350);
+  });
+  document.getElementById("downloadPrintBtn").addEventListener("click", function(){
+    var title = "جدول العادات — " + monthLabel(printMonth.y, printMonth.m);
+    var doc =
+      '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>' + title + '</title><style>' +
+      '@page{size:A4 landscape;margin:10mm}' +
+      'body{font-family:Tahoma,Arial,sans-serif;color:#21312a;margin:18px;background:#fff}' +
+      'h2{text-align:center;margin:0;font-size:20px}' +
+      '.paper-sub{text-align:center;color:#6d7a72;font-weight:700;font-size:13px;margin:4px 0 16px}' +
+      '.paper-scroll{overflow-x:auto}' +
+      'table.print-table{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixed}' +
+      '@media print{table.print-table{min-width:0}.paper-scroll{overflow:visible}}' +
+      '.print-table th,.print-table td{border:1px solid #cbbf9f;text-align:center;padding:5px 2px;font-size:12px}' +
+      '.print-table thead th{background:#eef6f0}' +
+      '.print-table th.habit-p,.print-table td.habit-p{width:17%;text-align:right;padding-right:9px;font-weight:800}' +
+      '.print-table th.total-p,.print-table td.total-p{width:7%;background:#fbf6e9;font-weight:900}' +
+      '.print-table td .ck{color:#146c43;font-weight:900;font-size:14px}' +
+      '.print-table td.off{color:#c9bd9f;background:#faf7ef}' +
+      '.paper-foot{margin-top:14px;font-size:12.5px;color:#6d7a72;font-weight:700;line-height:1.9}' +
+      '</style></head><body>' + printPaper.innerHTML +
+      '<scr' + 'ipt>window.addEventListener("load",function(){setTimeout(function(){window.print();},400);});</scr' + 'ipt>' +
+      '<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body></html>';
+    var blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "جدول-العادات-" + MONTHS[printMonth.m] + "-" + printMonth.y + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast("اتنزل ملف طباعة " + monthLabel(printMonth.y, printMonth.m) + " — افتحه في المتصفح واطبعه أو احفظه PDF ✓");
+  });
+
+  /* =====================================================
+     HABIT FORM
+  ===================================================== */
+  var overlay = document.getElementById("habitOverlay");
+  var form = document.getElementById("habitForm");
+  var nameInput = document.getElementById("habitName");
+  var goalInput = document.getElementById("habitGoal");
+  var formError = document.getElementById("formError");
+  var editingId = null;
+  var pickedIcon = ICONS[0];
+  var pickedColor = COLORS[0];
+  var pickedDays = [0,1,2,3,4,5,6];
+
+  function renderPickers(){
+    var dayHtml = '<button type="button" class="chip quick" data-pick-days="all">كل الأيام</button>' +
+                   '<button type="button" class="chip quick" data-pick-days="weekdays">أيام الشغل والمذاكرة</button>';
+    // display order: Saturday first (Egyptian week feel), values stay JS weekday numbers
+    [6,0,1,2,3,4,5].forEach(function(wd){
+      dayHtml += '<button type="button" class="chip' + (pickedDays.indexOf(wd) !== -1 ? " on" : "") +
+        '" data-pick-day="' + wd + '" aria-pressed="' + (pickedDays.indexOf(wd) !== -1) + '">' + WEEKDAYS[wd] + '</button>';
+    });
+    document.getElementById("dayChips").innerHTML = dayHtml;
+
+    document.getElementById("iconPick").innerHTML = ICONS.map(function(ic){
+      return '<button type="button" class="' + (ic === pickedIcon ? "on" : "") + '" data-pick-icon="' + ic +
+        '" aria-label="أيقونة ' + ic + '" aria-pressed="' + (ic === pickedIcon) + '">' + ic + '</button>';
+    }).join("");
+
+    document.getElementById("colorPick").innerHTML = COLORS.map(function(c){
+      return '<button type="button" class="' + (c === pickedColor ? "on" : "") + '" data-pick-color="' + c +
+        '" style="background:' + c + '" aria-label="لون ' + c + '" aria-pressed="' + (c === pickedColor) + '">' +
+        (c === pickedColor ? "✓" : "") + '</button>';
+    }).join("");
+  }
+
+  function showFormError(msg){
+    formError.textContent = msg;
+    formError.classList.remove("show");
+    void formError.offsetWidth; // restart shake animation
+    formError.classList.add("show");
+  }
+
+  function openHabitForm(habit){
+    editingId = habit ? habit.id : null;
+    document.getElementById("habitFormTitle").textContent = habit ? "تعديل العادة" : "عادة جديدة";
+    document.getElementById("habitFormSub").textContent = habit
+      ? "عدّل الاسم أو الهدف أو الأيام، وعلاماتك اللي فاتت هتفضل زي ما هي."
+      : "العادة هتبدأ من النهاردة، والأيام اللي قبل كده هتفضل فاضية ومش هتأثر على نسبتك.";
+    document.getElementById("saveHabitBtn").textContent = habit ? "حفظ التعديلات" : "إضافة العادة";
+    document.getElementById("deleteRow").hidden = !habit;
+    nameInput.value = habit ? habit.name : "";
+    goalInput.value = habit ? (habit.goal || "") : "";
+    pickedIcon = habit ? habit.icon : ICONS[state.habits.length % ICONS.length];
+    pickedColor = habit ? habit.color : COLORS[state.habits.length % COLORS.length];
+    pickedDays = habit ? habit.days.slice() : [0,1,2,3,4,5,6];
+    formError.classList.remove("show");
+    renderPickers();
+    overlay.classList.add("open");
+    setTimeout(function(){ nameInput.focus(); }, 60);
+  }
+  function closeHabitForm(){ overlay.classList.remove("open"); }
+
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var name = nameInput.value.trim();
+    var goal = goalInput.value.trim(); // optional on purpose
+    if (!name){
+      showFormError("اكتب اسم العادة الأول، حتى لو كلمة واحدة زي «مذاكرة».");
+      nameInput.focus();
+      return;
+    }
+    if (pickedDays.length === 0){
+      showFormError("اختار يوم واحد على الأقل تتكرر فيه العادة.");
+      return;
+    }
+    if (editingId){
+      var h = habitById(editingId);
+      if (h){
+        h.name = name; h.goal = goal; h.icon = pickedIcon; h.color = pickedColor;
+        h.days = pickedDays.slice().sort();
+      }
+      save();
+      closeHabitForm();
+      renderAll();
+      toast("اتحفظت تعديلات «" + name + "» ✓");
+    } else {
+      var id = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      state.habits.push({
+        id: id, name: name, goal: goal, icon: pickedIcon, color: pickedColor,
+        days: pickedDays.slice().sort(), createdAt: todayKey()
+      });
+      save();
+      closeHabitForm();
+      var t = todayParts();
+      view = { y: t.y, m: t.m };
+      scrollToTodayPending = true;
+      renderAll();
+      toast("اتضافت عادة «" + name + "» — تبدأ من النهاردة 🌱");
+    }
+  });
+  document.getElementById("cancelHabitBtn").addEventListener("click", function(){
+    closeHabitForm();
+    toast("اتلغى من غير حفظ");
+  });
+  overlay.addEventListener("click", function(ev){
+    if (ev.target === overlay) closeHabitForm();
+  });
+
+  /* pickers (event delegation) */
+  document.getElementById("dayChips").addEventListener("click", function(ev){
+    var btn = ev.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.pickDays === "all") pickedDays = [0,1,2,3,4,5,6];
+    else if (btn.dataset.pickDays === "weekdays") pickedDays = [6,0,1,2,3,4]; // Sat–Thu
+    else if (btn.dataset.pickDay !== undefined){
+      var wd = parseInt(btn.dataset.pickDay, 10);
+      var i = pickedDays.indexOf(wd);
+      if (i === -1) pickedDays.push(wd); else pickedDays.splice(i, 1);
+    }
+    formError.classList.remove("show");
+    renderPickers();
+  });
+  document.getElementById("iconPick").addEventListener("click", function(ev){
+    var btn = ev.target.closest("button[data-pick-icon]");
+    if (!btn) return;
+    pickedIcon = btn.dataset.pickIcon;
+    renderPickers();
+  });
+  document.getElementById("colorPick").addEventListener("click", function(ev){
+    var btn = ev.target.closest("button[data-pick-color]");
+    if (!btn) return;
+    pickedColor = btn.dataset.pickColor;
+    renderPickers();
+  });
+
+  /* ---------- confirm dialog ---------- */
+  var confirmOverlay = document.getElementById("confirmOverlay");
+  var confirmCallback = null;
+  function askConfirm(title, text, yesLabel, cb){
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmText").textContent = text;
+    document.getElementById("confirmYesBtn").textContent = yesLabel;
+    confirmCallback = cb;
+    confirmOverlay.classList.add("open");
+  }
+  document.getElementById("confirmNoBtn").addEventListener("click", function(){
+    confirmOverlay.classList.remove("open");
+    confirmCallback = null;
+    toast("تمام، ما حصلش تغيير");
+  });
+  document.getElementById("confirmYesBtn").addEventListener("click", function(){
+    confirmOverlay.classList.remove("open");
+    if (confirmCallback) confirmCallback();
+    confirmCallback = null;
+  });
+  confirmOverlay.addEventListener("click", function(ev){
+    if (ev.target === confirmOverlay){
+      confirmOverlay.classList.remove("open");
+      confirmCallback = null;
+    }
+  });
+
+  function deleteHabit(id){
+    var h = habitById(id);
+    if (!h) return;
+    askConfirm(
+      "حذف «" + h.name + "»؟",
+      "العادة وكل علاماتها في كل الشهور هتتمسح نهائيًا، ومش هتقدر ترجعها إلا من نسخة احتياطية.",
+      "أيوه، احذفها",
+      function(){
+        state.habits = state.habits.filter(function(x){ return x.id !== id; });
+        delete state.checks[id];
+        save();
+        closeHabitForm();
+        renderAll();
+        toast("اتحذفت عادة «" + h.name + "»");
+      }
+    );
+  }
+  document.getElementById("deleteHabitBtn").addEventListener("click", function(){
+    if (editingId) deleteHabit(editingId);
+  });
+
+  /* =====================================================
+     NAVIGATION + GLOBAL ACTIONS
+  ===================================================== */
+  var currentScreen = "grid";
+  function showScreen(name){
+    currentScreen = name;
+    ["grid","today","months"].forEach(function(s){
+      document.getElementById("screen-" + s).classList.toggle("active", s === name);
+    });
+    document.querySelectorAll(".nav-btn").forEach(function(btn){
+      var active = btn.dataset.screen === name;
+      btn.classList.toggle("active", active);
+      if (active) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (name === "grid"){
+      var t = todayParts();
+      if (view.y === t.y && view.m === t.m) scrollToTodayPending = true;
+      renderGrid();
+    }
+    if (name === "today") renderToday();
+    if (name === "months") renderMonths();
+  }
+  document.querySelectorAll(".nav-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){ showScreen(btn.dataset.screen); });
+  });
+
+  document.getElementById("prevMonthBtn").addEventListener("click", function(){
+    view = shiftMonth(view.y, view.m, -1);
+    renderGrid();
+  });
+  document.getElementById("nextMonthBtn").addEventListener("click", function(){
+    view = shiftMonth(view.y, view.m, 1);
+    renderGrid();
+  });
+  document.getElementById("jumpTodayBtn").addEventListener("click", function(){
+    var t = todayParts();
+    view = { y: t.y, m: t.m };
+    scrollToTodayPending = true;
+    renderGrid();
+    toast("رجعنا لشهر النهاردة: " + monthLabel(t.y, t.m));
+  });
+
+  ["addHabitBtnTop","addHabitBtnToday","addHabitBtnMonths"].forEach(function(id){
+    document.getElementById(id).addEventListener("click", function(){ openHabitForm(null); });
+  });
+
+  function toggleCheck(habit, key){
+    var nowDone = !isDone(habit.id, key);
+    setDone(habit.id, key, nowDone);
+    renderAll();
+    if (nowDone){
+      var tKey = todayKey();
+      if (key === tKey){
+        var t = todayParts();
+        var todays = state.habits.filter(function(h){ return isScheduled(h, t.y, t.m, t.d); });
+        var doneCount = todays.filter(function(h){ return isDone(h.id, tKey); }).length;
+        if (doneCount === todays.length) toast("برافو! خلصت كل عادات النهاردة 🎉");
+        else toast("اتسجلت «" + habit.name + "» ✓ فاضل " + (todays.length - doneCount) + " النهاردة");
+      } else {
+        toast("اتسجلت «" + habit.name + "» ✓");
+      }
+    } else {
+      toast("اتشالت علامة «" + habit.name + "»");
+    }
+  }
+
+  document.getElementById("appShell").addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-action]");
+    if (!btn) return;
+    var action = btn.dataset.action;
+    if (action === "add-habit"){
+      openHabitForm(null);
+    } else if (action === "edit-habit"){
+      var h = habitById(btn.dataset.id);
+      if (h) openHabitForm(h);
+    } else if (action === "delete-habit"){
+      deleteHabit(btn.dataset.id);
+    } else if (action === "toggle-today"){
+      var ht = habitById(btn.dataset.id);
+      if (ht) toggleCheck(ht, todayKey());
+    } else if (action === "toggle-cell"){
+      var hc = habitById(btn.dataset.id);
+      var key = btn.dataset.key;
+      if (!hc) return;
+      if (key < hc.createdAt){
+        toast("العادة دي بدأت بعد اليوم ده، فخانته فاضية ومش بتتحسب عليك");
+      } else if (key > todayKey()){
+        toast("اليوم ده لسه ما جاش — علّم عليه لما ييجي وقته");
+      } else {
+        var parts = key.split("-");
+        var yy = parseInt(parts[0],10), mm = parseInt(parts[1],10)-1, dd = parseInt(parts[2],10);
+        if (!isScheduled(hc, yy, mm, dd)){
+          toast("«" + hc.name + "» مش مجدولة يوم " + WEEKDAYS[weekdayOf(yy,mm,dd)] + " — عدّل أيامها لو عايز تغيّر ده");
+        } else {
+          toggleCheck(hc, key);
+        }
+      }
+    } else if (action === "open-month"){
+      view = { y: parseInt(btn.dataset.y,10), m: parseInt(btn.dataset.m,10) };
+      showScreen("grid");
+      toast("جدول " + monthLabel(view.y, view.m));
+    } else if (action === "print-month"){
+      openPrint(parseInt(btn.dataset.y,10), parseInt(btn.dataset.m,10));
+    }
+  });
+
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape"){
+      if (printView.classList.contains("open")) closePrint();
+      else if (confirmOverlay.classList.contains("open")) confirmOverlay.classList.remove("open");
+      else if (overlay.classList.contains("open")) closeHabitForm();
+    }
+  });
+
+  /* =====================================================
+     BACKUP EXPORT / IMPORT
+  ===================================================== */
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var payload = {
+      app: "جدول العادات",
+      version: APP_VERSION,
+      exportedAt: new Date().toISOString(),
+      habits: state.habits,
+      checks: state.checks
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "جدول-العادات-نسخة-احتياطية-" + todayKey() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast(state.habits.length
+      ? "اتنزلت النسخة الاحتياطية وفيها " + state.habits.length + " عادة ✓"
+      : "اتنزلت نسخة احتياطية فاضية — لسه ما فيش عادات");
+  });
+
+  var importFile = document.getElementById("importFile");
+  document.getElementById("importBtn").addEventListener("click", function(){
+    importFile.value = "";
+    importFile.click();
+  });
+  importFile.addEventListener("change", function(){
+    var file = importFile.files && importFile.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var data;
+      try { data = JSON.parse(String(reader.result)); }
+      catch (e){ toast("الملف ده مش نسخة احتياطية سليمة"); return; }
+      if (!data || !Array.isArray(data.habits) || !data.checks || typeof data.checks !== "object"){
+        toast("الملف ده مش نسخة احتياطية من جدول العادات");
+        return;
+      }
+      var cleanHabits = [];
+      data.habits.forEach(function(h, i){
+        if (!h || typeof h.name !== "string" || !h.name.trim()) return;
+        cleanHabits.push({
+          id: typeof h.id === "string" && h.id ? h.id : "h-imported-" + i,
+          name: h.name.slice(0, 60),
+          goal: typeof h.goal === "string" ? h.goal.slice(0, 60) : "",
+          icon: typeof h.icon === "string" && h.icon ? h.icon.slice(0, 4) : "📚",
+          color: COLORS.indexOf(h.color) !== -1 ? h.color : COLORS[0],
+          days: Array.isArray(h.days)
+            ? h.days.filter(function(d){ return Number.isInteger(d) && d >= 0 && d <= 6; })
+            : [0,1,2,3,4,5,6],
+          createdAt: /^\d{4}-\d{2}-\d{2}$/.test(h.createdAt || "") ? h.createdAt : todayKey()
+        });
+      });
+      var cleanChecks = {};
+      cleanHabits.forEach(function(h){
+        var src = data.checks[h.id];
+        cleanChecks[h.id] = {};
+        if (src && typeof src === "object"){
+          Object.keys(src).forEach(function(k){
+            if (/^\d{4}-\d{2}-\d{2}$/.test(k) && src[k]) cleanChecks[h.id][k] = true;
+          });
+        }
+        if (h.days.length === 0) h.days = [0,1,2,3,4,5,6];
+      });
+      askConfirm(
+        "استيراد النسخة الاحتياطية؟",
+        "النسخة فيها " + cleanHabits.length + " عادة، وهتحل محل بياناتك الحالية (" + state.habits.length + " عادة) بالكامل.",
+        "أيوه، استوردها",
+        function(){
+          state = { habits: cleanHabits, checks: cleanChecks };
+          save();
+          var t = todayParts();
+          view = { y: t.y, m: t.m };
+          scrollToTodayPending = true;
+          renderAll();
+          toast("اتستوردت النسخة الاحتياطية ✓ عندك دلوقتي " + cleanHabits.length + " عادة");
+        }
+      );
+    };
+    reader.onerror = function(){ toast("ما قدرناش نقرا الملف، جرّب تاني"); };
+    reader.readAsText(file);
+  });
+
+  /* ---------- render all + init ---------- */
+  function renderAll(){
+    renderGrid();
+    renderToday();
+    renderMonths();
+    renderPrint(printMonth.y, printMonth.m);
+  }
+  renderAll();
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
