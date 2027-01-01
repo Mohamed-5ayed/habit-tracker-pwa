@@ -473,7 +473,7 @@
 
   <footer>
     جدول العادات — خطوة صغيرة كل يوم<br />
-    إصدار التطبيق: 1.0.2
+    إصدار التطبيق: 1.0.3
   </footer>
 </div>
 
@@ -576,8 +576,33 @@
 (function(){
   "use strict";
 
+  /* ---------- phone back button: stay inside the app ---------- */
+  var navStack = [{ screen: "grid" }];
+  var suppressPop = false;
+  function pushNav(entry){
+    navStack.push(entry);
+    try { history.pushState(entry, ""); } catch(e){}
+  }
+  function popNavIf(modal){
+    var top = navStack[navStack.length - 1];
+    if (top && top.modal === modal){
+      navStack.pop();
+      suppressPop = true;
+      try { history.back(); } catch(e){ suppressPop = false; }
+    }
+  }
+  window.addEventListener("popstate", function(){
+    if (suppressPop){ suppressPop = false; return; }
+    if (navStack.length > 1) navStack.pop();
+    var prev = navStack[navStack.length - 1] || { screen: "grid" };
+    document.getElementById("habitOverlay").classList.remove("open");
+    document.getElementById("confirmOverlay").classList.remove("open");
+    document.getElementById("printView").classList.remove("open");
+    showScreen(prev.screen || "grid", true);
+  });
+
   var STORAGE_KEY = "jdwl-l-dt-v1";
-  var APP_VERSION = "1.0.2";
+  var APP_VERSION = "1.0.3";
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   var WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   var WEEKDAYS_SHORT = ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
@@ -1053,11 +1078,13 @@
   function openPrint(y, m){
     renderPrint(y, m);
     printView.classList.add("open");
+    pushNav({ modal: "print", screen: currentScreen });
     printView.scrollTop = 0;
     document.getElementById("closePrintBtn").focus();
   }
   function closePrint(){
     printView.classList.remove("open");
+    popNavIf("print");
     toast("رجعنا للتطبيق");
   }
   document.getElementById("closePrintBtn").addEventListener("click", closePrint);
@@ -1158,9 +1185,10 @@
     formError.classList.remove("show");
     renderPickers();
     overlay.classList.add("open");
+    pushNav({ modal: "habit", screen: currentScreen });
     setTimeout(function(){ nameInput.focus(); }, 60);
   }
-  function closeHabitForm(){ overlay.classList.remove("open"); }
+  function closeHabitForm(){ overlay.classList.remove("open"); popNavIf("habit"); }
 
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
@@ -1244,20 +1272,21 @@
     document.getElementById("confirmYesBtn").textContent = yesLabel;
     confirmCallback = cb;
     confirmOverlay.classList.add("open");
+    pushNav({ modal: "confirm", screen: currentScreen });
   }
   document.getElementById("confirmNoBtn").addEventListener("click", function(){
-    confirmOverlay.classList.remove("open");
+    confirmOverlay.classList.remove("open"); popNavIf("confirm");
     confirmCallback = null;
     toast("تمام، ما حصلش تغيير");
   });
   document.getElementById("confirmYesBtn").addEventListener("click", function(){
-    confirmOverlay.classList.remove("open");
+    confirmOverlay.classList.remove("open"); popNavIf("confirm");
     if (confirmCallback) confirmCallback();
     confirmCallback = null;
   });
   confirmOverlay.addEventListener("click", function(ev){
     if (ev.target === confirmOverlay){
-      confirmOverlay.classList.remove("open");
+      confirmOverlay.classList.remove("open"); popNavIf("confirm");
       confirmCallback = null;
     }
   });
@@ -1287,7 +1316,8 @@
      NAVIGATION + GLOBAL ACTIONS
   ===================================================== */
   var currentScreen = "grid";
-  function showScreen(name){
+  function showScreen(name, fromPop){
+    if (!fromPop && name !== currentScreen) pushNav({ screen: name });
     currentScreen = name;
     ["grid","today","months"].forEach(function(s){
       document.getElementById("screen-" + s).classList.toggle("active", s === name);
@@ -1394,7 +1424,7 @@
   document.addEventListener("keydown", function(ev){
     if (ev.key === "Escape"){
       if (printView.classList.contains("open")) closePrint();
-      else if (confirmOverlay.classList.contains("open")) confirmOverlay.classList.remove("open");
+      else if (confirmOverlay.classList.contains("open")){ confirmOverlay.classList.remove("open"); popNavIf("confirm"); }
       else if (overlay.classList.contains("open")) closeHabitForm();
     }
   });
